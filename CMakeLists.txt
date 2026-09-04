@@ -12,7 +12,13 @@ if (NOT CMAKE_CXX_STANDARD)
 endif ()
 
 if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated-declarations)
+    # These are host compiler flags. Passing -Wpedantic directly to nvcc breaks
+    # CUDA 13 generated launch stubs for kernels with several arguments.
+    add_compile_options(
+            $<$<COMPILE_LANGUAGE:CXX>:-Wall>
+            $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
+            $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>
+            $<$<COMPILE_LANGUAGE:CXX>:-Wno-deprecated-declarations>)
     add_compile_options(
             $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-O3>)
 endif ()
@@ -66,7 +72,9 @@ endif ()
 
 # Find NVTX (optional) — required for nvtx profiling in tensorrt_engine.cpp
 find_path(NVTX_INCLUDE_DIR nvToolsExt.h
-    PATHS ${CUDA_INCLUDE_DIRS}
+    PATHS $ENV{CUDA_HOME}/include/nvtx3
+          ${CUDA_TOOLKIT_ROOT_DIR}/include/nvtx3
+          ${CUDA_INCLUDE_DIRS}
           ${CUDA_TOOLKIT_ROOT_DIR}/include
           $ENV{CUDA_HOME}/include
           /usr/local/cuda/include
