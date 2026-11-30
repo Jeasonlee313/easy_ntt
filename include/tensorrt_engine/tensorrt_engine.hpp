@@ -109,6 +109,9 @@ class TensorRTEngine {
   //! @brief Synchronize the execution stream.
   bool Synchronize() const;
 
+  //! @brief Read dynamic output shapes into the tensor map after inference.
+  bool RefreshOutputShapes() { return UpdateOutputShapes(); }
+
   // ---------------------------------------------------------------------------
   // Tensor event control
   // ---------------------------------------------------------------------------
